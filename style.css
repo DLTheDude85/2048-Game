@@ -1,0 +1,166 @@
+/* 2048 styles. Colours live in the :root variables below, so you can re-theme the whole game from one place. */
+/* Layout is mobile-first: sizes use min(92vw, 440px), so the board shrinks to fit any phone and stops growing on desktop. */
+
+/* Design tokens. --size is the width/height of the (square) board. */
+:root {
+  --bg: #0b1220;
+  --card: #131c31;
+  --line: #24304d;
+  --text: #e8eefc;
+  --muted: #93a0bd;
+  --accent: #4f8cff;
+  --good: #2ea44f;
+  --size: min(92vw, 440px);
+}
+/* Reset: padding/borders count inside element widths (easier sizing); hide the grey flash when tapping on iOS/Android. */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+/* Same colour as the page so overscroll / bounce areas on phones match. */
+html { background: var(--bg); }
+/* Page base: dark gradient background, safe-area padding for phone notches, and no text selection / double-tap-zoom so taps act like game buttons. */
+body {
+  margin: 0; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  padding: 18px 14px calc(26px + env(safe-area-inset-bottom));
+  min-height: 100vh; min-height: 100dvh;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(1200px 600px at 50% -10%, #1b2a55 0%, transparent 60%),
+    linear-gradient(180deg, #0b1220, #0e1730);
+  touch-action: manipulation;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+/* Makes the HTML [hidden] attribute always win over display rules (used to show/hide overlays and buttons from JavaScript). */
+[hidden] { display: none !important; }
+/* Centred single-column layout for the whole game. */
+.app { width: 100%; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+
+/* ---------- header / controls ---------- */
+header { text-align: center; }
+/* Gradient-filled title text. */
+h1 {
+  margin: 0; font-size: clamp(2.2rem, 8vw, 3.2rem); letter-spacing: 1px; line-height: 1.1;
+  background: linear-gradient(90deg, #ffb454, #ff6b6b);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.sub { margin: 4px 0 0; color: var(--muted); font-size: .95rem; }
+/* Score and Best boxes. */
+.top { display: flex; gap: 10px; width: var(--size); }
+.stat { flex: 1; position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 6px; text-align: center; }
+.stat b { display: block; font-size: 1.6rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.stat span { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+/* The floating '+8' that rises from the score box (animation 'rise'). */
+.plus { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); font-weight: 800; color: #ffcf8a; pointer-events: none; animation: rise .8s ease-out forwards; }
+@keyframes rise { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, -34px); } }
+/* Segmented button group used for the 4×4 / 5×5 / 6×6 picker. aria-pressed=true marks the chosen one. */
+.seg { display: flex; gap: 4px; padding: 4px; background: #0d1526; border-radius: 12px; border: 1px solid var(--line); width: var(--size); }
+.seg button {
+  flex: 1; min-height: 42px; border: 0; border-radius: 9px; background: transparent;
+  color: var(--muted); font: inherit; font-weight: 600; cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+
+/* ---------- board ---------- */
+.board-wrap { position: relative; width: var(--size); }
+/* The square play area. --cell (tile size) is calculated from the board size, the number of cells (--n) and the gap, which JavaScript sets. */
+.board {
+  --cell: calc((var(--size) - (var(--n) + 1) * var(--gap)) / var(--n));
+  position: relative; width: var(--size); height: var(--size);
+  background: #0a1020; border: 2px solid var(--line); border-radius: 16px;
+  box-shadow: 0 14px 34px rgba(0,0,0,.45);
+  touch-action: none;
+}
+/* Background grid of empty cells, drawn behind the tiles. */
+.bg {
+  position: absolute; inset: 0; padding: var(--gap); display: grid; gap: var(--gap);
+  grid-template-columns: repeat(var(--n), var(--cell)); grid-auto-rows: var(--cell);
+}
+.bg i { background: #131c31; border-radius: 10px; box-shadow: inset 0 2px 4px rgba(0,0,0,.35); }
+/* Layer holding the moving tiles. */
+.tiles { position: absolute; inset: 0; }
+/* A tile is positioned with --r (row) and --c (column). Changing those from JavaScript makes the transition below animate the slide. */
+.tile {
+  position: absolute; left: 0; top: 0; width: var(--cell); height: var(--cell);
+  transform: translate(calc(var(--gap) + var(--c) * (var(--cell) + var(--gap))), calc(var(--gap) + var(--r) * (var(--cell) + var(--gap))));
+  transition: transform .11s ease-in-out;
+}
+/* Merged tiles sit on top of the two tiles they replace while those slide underneath. */
+.tile.top { z-index: 2; }
+/* Inner square of a tile: colour, number and font size (--fs shrinks for 3+ digit numbers). */
+.in {
+  width: 100%; height: 100%; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  font-weight: 800; color: #fff; font-variant-numeric: tabular-nums;
+  font-size: calc(var(--cell) * var(--fs, .5));
+  background: var(--tb, #3a4a78); box-shadow: inset 0 -3px 0 rgba(0,0,0,.2), 0 0 var(--glow, 0px) var(--tb);
+}
+.tile[data-d="3"] { --fs: .42; } .tile[data-d="4"] { --fs: .34; } .tile[data-d="5"], .tile[data-d="6"] { --fs: .27; }
+/* New tiles grow in; merged tiles pop (a short delay lets the slide finish first). */
+.tile.fresh .in { animation: appear .2s .1s both; }
+.tile.merged .in { animation: pop .22s .1s both; }
+@keyframes appear { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes pop { 0% { transform: scale(0); opacity: 0; } 55% { transform: scale(1.18); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+
+/* Tile colours by value. Bigger tiles also get a glow (--glow). */
+.tile[data-v="2"]    { --tb: #34456e; }
+.tile[data-v="4"]    { --tb: #41568a; }
+.tile[data-v="8"]    { --tb: #d9762f; }
+.tile[data-v="16"]   { --tb: #e0612b; }
+.tile[data-v="32"]   { --tb: #e5484d; }
+.tile[data-v="64"]   { --tb: #d62f6b; }
+.tile[data-v="128"]  { --tb: #c9a227; --glow: 10px; }
+.tile[data-v="256"]  { --tb: #d4aa1c; --glow: 14px; }
+.tile[data-v="512"]  { --tb: #e0b20f; --glow: 18px; }
+.tile[data-v="1024"] { --tb: #eebb0a; --glow: 22px; }
+.tile[data-v="2048"] { --tb: #ffc700; --glow: 28px; }
+/* Tiles above 2048 (4096, 8192…) are purple. */
+.tile.super          { --tb: #7c5cff; --glow: 22px; }
+
+/* ---------- overlay ---------- */
+/* The win / game-over card shown on top of the board. */
+.overlay {
+  position: absolute; inset: 0; z-index: 10; border-radius: 16px; padding: 18px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  background: rgba(8,13,26,.82); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); animation: fade .3s both;
+}
+@keyframes fade { from { opacity: 0; } }
+.overlay h3 { margin: 0; font-size: 2rem; }
+.overlay p { margin: 0; color: #cdd7f1; }
+.overlay .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.overlay .btn { flex: none; min-width: 130px; }
+
+/* ---------- buttons / scoreboard ---------- */
+/* Button row (New game / Undo / Sound) and the shared button styles. */
+.btns { display: flex; gap: 8px; width: var(--size); }
+.btn {
+  flex: 1; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--accent);
+  background: var(--accent); color: #fff; font: inherit; font-weight: 700; cursor: pointer;
+}
+.btn.alt { background: transparent; color: var(--text); border-color: var(--line); }
+.btn.full { width: 100%; flex: none; }
+.btn:active:not(:disabled) { transform: scale(.97); }
+.btn:disabled { opacity: .45; cursor: default; }
+.panel { width: var(--size); background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+.panel h2 { margin: 0 0 12px; font-size: 1rem; color: var(--muted); font-weight: 600; letter-spacing: .4px; text-transform: uppercase; }
+/* Scoreboard tiles (3 columns). */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.stats .stat b { font-size: 1.35rem; }
+.hint-text { text-align: center; color: var(--muted); font-size: .8rem; line-height: 1.5; margin: 0; width: var(--size); }
+.hint-text b { color: #cdd7f1; font-weight: 600; }
+
+/* Respect people who turn off animations in their device settings. */
+@media (prefers-reduced-motion: reduce) {
+  .tile { transition: none; }
+  .tile.fresh .in, .tile.merged .in, .plus, .overlay { animation: none; }
+}
+
+/* ---------- "Back to games" link ----------
+   Sits at the very top of every game. The link target is set in index.html (look for class="back-link").
+   It is at least 44px tall so it is easy to tap on a phone. The nav max-width matches the game's own .app width so the button lines up with the content. */
+.back-nav { width: 100%; max-width: 520px; margin: 0 auto 6px; }
+.back-link {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px 0 10px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text);
+  font-weight: 600; font-size: .95rem; text-decoration: none;
+}
+.back-link:hover { border-color: var(--accent); }
+.back-link:active { transform: scale(.97); }
+.back-link:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }

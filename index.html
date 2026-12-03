@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<!-- Files in this folder: index.html (structure, this file) · style.css (looks) · script.js (behaviour). Keep them together. -->
+<!-- Page layout for 2048. JavaScript fills the board (#tiles / #bg) and the scoreboard (#stats) — they start empty. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!-- Makes the page fit phone screens (and lets it use the full screen on notched phones). -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2048 | DevinLeeTech</title>
+<!-- Looks: all colours, sizes and animations are in style.css. -->
+<link rel="stylesheet" href="style.css">
+<!-- SEO:START (written by tools/update-seo.py - do not edit by hand; change the PAGES table in that script instead) -->
+<meta name="description" content="Play 2048 in your browser. Slide and merge tiles to reach 2048 on a 4x4, 5x5, or 6x6 board.">
+<link rel="canonical" href="https://devinleetech.com/games/2048/">
+<meta property="og:site_name" content="DevinLeeTech">
+<meta property="og:type" content="website">
+<meta property="og:title" content="2048 | DevinLeeTech">
+<meta property="og:description" content="Play 2048 in your browser. Slide and merge tiles to reach 2048 on a 4x4, 5x5, or 6x6 board.">
+<meta property="og:url" content="https://devinleetech.com/games/2048/">
+<meta property="og:image" content="https://devinleetech.com/images/social/games-2048.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="2048">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="2048 | DevinLeeTech">
+<meta name="twitter:description" content="Play 2048 in your browser. Slide and merge tiles to reach 2048 on a 4x4, 5x5, or 6x6 board.">
+<meta name="twitter:image" content="https://devinleetech.com/images/social/games-2048.jpg">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#070b14">
+<!-- SEO:END -->
+</head>
+<body>
+<!-- BACK BUTTON: takes the player back to the site Games page ("../../" = up two folders) -->
+<nav class="back-nav"><a class="back-link" href="../../games.html">&larr; Back to Games</a></nav>
+
+<div class="app">
+  <!-- Title -->
+  <header>
+    <h1>2048</h1>
+    <p class="sub">Slide and join the tiles to reach 2048!</p>
+  </header>
+
+  <!-- Score and best score for the chosen board size. -->
+  <div class="top">
+    <div class="stat" id="scoreBox"><span>Score</span><b id="score">0</b></div>
+    <div class="stat"><span id="bestLabel">Best</span><b id="best">0</b></div>
+  </div>
+
+  <!-- Board size picker (data-n is read by script.js). -->
+  <div class="seg" id="sizeSeg" role="group" aria-label="Board size">
+    <button data-n="4" aria-pressed="true">4×4</button>
+    <button data-n="5" aria-pressed="false">5×5</button>
+    <button data-n="6" aria-pressed="false">6×6</button>
+  </div>
+
+  <!-- Board: #bg = empty cells, #tiles = moving tiles, #overlay = win / game-over card (hidden until needed). -->
+  <div class="board-wrap" id="boardWrap">
+    <div class="board" id="board" role="application" aria-label="2048 board. Use arrow keys or swipe to slide the tiles.">
+      <div class="bg" id="bg"></div>
+      <div class="tiles" id="tiles"></div>
+    </div>
+    <div class="overlay" id="overlay" hidden></div>
+  </div>
+
+  <!-- Main buttons. -->
+  <div class="btns">
+    <button class="btn" id="newBtn">New game</button>
+    <button class="btn alt" id="undoBtn" disabled>↶ Undo</button>
+    <button class="btn alt" id="soundBtn" aria-pressed="true" aria-label="Toggle sound">🔊 Sound</button>
+  </div>
+
+  <!-- Scoreboard (filled in by script.js). -->
+  <section class="panel">
+    <h2>Scoreboard</h2>
+    <div class="stats" id="stats"></div>
+    <button class="btn alt full" id="resetScores">Reset scoreboard</button>
+  </section>
+
+  <!-- How-to-play hint. -->
+  <p class="hint-text"><b>Swipe</b> on the board or use the <b>arrow keys / WASD</b>. Equal tiles merge when they touch. Keyboard: Z undoes, N starts a new game.</p>
+</div>
+
+<!-- All the game logic lives in script.js (loaded last so the page elements above already exist). -->
+<script src="script.js"></script>
+</body>
+</html>
