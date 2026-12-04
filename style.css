@@ -164,3 +164,43 @@ h1 {
 .back-link:hover { border-color: var(--accent); }
 .back-link:active { transform: scale(.97); }
 .back-link:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- BIG PLAY AREA ON WIDER WINDOWS: ALL MENUS IN ONE SIDE COLUMN ----------
+   When the window is landscape (wider than tall) and at least 640 x 420, everything except the play area
+   (back button, title, scores, buttons, settings, scoreboard) moves into one column on the right. The play area
+   then gets the full window height (and as much width as fits beside the column, up to 760px).
+   Only the DISPLAY size and position change: the game's rules, physics and controls are untouched.
+   Portrait windows and phones held upright keep the original stacked layout. */
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 420px) {
+  :root {
+    --size: var(--bw);                                   /* game's own size token follows the play-area width */
+  --sw: clamp(240px, 25vw, 320px);                          /* width of the side column */
+    --bw: min(calc((100vh - 44px) * 1), calc(100vw - var(--sw) - 68px), 760px);   /* play-area width */
+    --bw: min(calc((100dvh - 44px) * 1), calc(100vw - var(--sw) - 68px), 760px);
+  }
+  /* The page itself becomes a two-column grid: play area on the left, menu column on the right. */
+  body {
+    display: grid; grid-template-columns: var(--bw) var(--sw); grid-template-rows: repeat(7, auto) 1fr;
+    column-gap: 28px; row-gap: 10px; justify-content: center; align-content: start; align-items: start;
+    padding: 14px 20px;
+  }
+  .app { display: contents; }                                  /* lets the game's parts join the grid above */
+  .board-wrap { grid-column: 1; grid-row: 1 / span 8; width: var(--bw); min-width: 0; }
+  .back-nav { grid-column: 2; grid-row: 1; width: auto; max-width: none; margin: 0; justify-self: start; }
+  header      { grid-column: 2; grid-row: 2; }
+  .top        { grid-column: 2; grid-row: 3; }
+  #sizeSeg    { grid-column: 2; grid-row: 4; }
+  .btns       { grid-column: 2; grid-row: 5; }
+  .panel      { grid-column: 2; grid-row: 6; }
+  .hint-text  { grid-column: 2; grid-row: 7; }
+  .hud, .btns, .seg, .panel, .hint-text, .top, .timebar { width: 100%; min-width: 0; }
+  .btns .btn { white-space: nowrap; padding: 0 6px; font-size: .9rem; }
+}
+/* Shorter windows: trim the menu column so it never needs scrolling. */
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 420px) and (max-height: 800px) { .hint-text { display: none; } }
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 420px) and (max-height: 680px) {
+  .sub { display: none; }
+  .stat { padding: 4px 6px; }
+  .btn { min-height: 40px; }
+  .panel { padding: 10px; }
+}
